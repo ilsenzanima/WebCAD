@@ -111,6 +111,9 @@ export async function changePassword(password: string): Promise<{ success: boole
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { success: false, error: "Non autenticato" };
 
+  // Minimo 10 caratteri: le password corte si indovinano facilmente
+  if (password.length < 10) return { success: false, error: "La password deve contenere almeno 10 caratteri" };
+
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { success: false, error: error.message };
 

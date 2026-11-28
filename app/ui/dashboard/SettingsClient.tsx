@@ -192,8 +192,8 @@ export default function SettingsClient({ categories: initialCategories, googleCo
 
   const handleAddMember = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!memberName.trim() || !memberEmail.trim() || memberPassword.length < 6) {
-      alert("Compila nome, email e una password di almeno 6 caratteri.");
+    if (!memberName.trim() || !memberEmail.trim() || memberPassword.length < 10) {
+      alert("Compila nome, email e una password di almeno 10 caratteri.");
       return;
     }
 
@@ -260,8 +260,8 @@ export default function SettingsClient({ categories: initialCategories, googleCo
 
   const handlePasswordUpdate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
-      alert("La password deve contenere almeno 6 caratteri.");
+    if (password.length < 10) {
+      alert("La password deve contenere almeno 10 caratteri.");
       return;
     }
     if (password !== confirmPassword) {
@@ -941,7 +941,7 @@ export default function SettingsClient({ categories: initialCategories, googleCo
                   type="text"
                   value={memberPassword}
                   onChange={(e) => setMemberPassword(e.target.value)}
-                  placeholder="Almeno 6 caratteri"
+                  placeholder="Almeno 10 caratteri"
                   required
                   className="w-full px-4 py-3 rounded-xl text-xs text-white focus:outline-none border border-zinc-800 bg-zinc-950/80"
                 />

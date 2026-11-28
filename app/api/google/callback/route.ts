@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { exchangeGoogleAuthCode } from "@/lib/google-oauth";
+import { safeNextPath } from "@/lib/safeRedirect";
 
 /**
  * Callback del flusso OAuth2 diretto con Google: scambia il code per i token
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
 
   const cookieStore = await cookies();
   const expectedState = cookieStore.get("google_oauth_state")?.value;
-  const next = cookieStore.get("google_oauth_next")?.value || "/dashboard/suppliers";
+  const next = safeNextPath(cookieStore.get("google_oauth_next")?.value, "/dashboard/suppliers");
 
   const fail = (reason: string) => {
     const response = NextResponse.redirect(`${origin}${next}?google_error=${encodeURIComponent(reason)}`);

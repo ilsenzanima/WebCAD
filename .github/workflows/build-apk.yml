@@ -112,43 +112,56 @@ jobs:
           echo "=== android/app/build.gradle modificato ==="
           grep -E "versionCode|versionName" android/app/build.gradle
 
-      - name: Genera Keystore di Debug fisso se mancante
+      - name: Prepara la chiave di firma dai Secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          if [ ! -f android/app/debug.keystore ]; then
-            echo "debug.keystore non trovato. Generazione in corso..."
-            keytool -genkey -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-            echo "Keystore di debug generato con successo."
-          else
-            echo "debug.keystore esistente trovato. Verrà utilizzata la firma esistente."
+          # La chiave vera non sta nella repo: la ricreiamo da un Secret di GitHub.
+          # Se manca, il build si ferma invece di produrre un APK firmato male.
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "ERRORE: manca il Secret ANDROID_KEYSTORE_BASE64"
+            exit 1
           fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> $GITHUB_ENV
 
       - name: Build APK con Gradle
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
           echo "=== Versione Gradle ==="
           ./gradlew --version
           echo "=== Build APK ==="
-          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1
 
       - name: Copia APK nei download pubblici
         run: |
           mkdir -p public/downloads
-          APK_PATH=$(find android/app/build/outputs/apk -name "*.apk" | head -1)
+          APK_PATH=android/app/build/outputs/apk/release/app-release.apk
+          if [ ! -f "$APK_PATH" ]; then
+            echo "ERRORE: APK firmato non trovato"; find android/app/build/outputs/apk -name "*.apk"; exit 1
+          fi
           VERSION="${{ steps.get_version.outputs.VERSION }}"
           echo "APK trovato: $APK_PATH"
           
           # Copia sia la versione taggata che quella generica per retrocompatibilità
           cp "$APK_PATH" "public/downloads/webcad-v$VERSION.apk"
           cp "$APK_PATH" public/downloads/webcad-alpha.apk
+
+          # Tiene solo l'ultima versione numerata (piu' webcad-alpha.apk usato dall'aggiornamento automatico)
+          find public/downloads -name 'webcad-v*.apk' ! -name "webcad-v$VERSION.apk" -delete
           
           ls -lh public/downloads/
 
       - name: Commit APK nel repository
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
-          commit_message: "build: compilato APK debug v${{ steps.get_version.outputs.VERSION }} (build #${{ github.run_number }})"
-          file_pattern: "public/downloads/webcad-*.apk android/app/debug.keystore lib/version.ts public/version.json"
+          commit_message: "build: compilato APK v${{ steps.get_version.outputs.VERSION }} (build #${{ github.run_number }})"
+          file_pattern: "public/downloads lib/version.ts public/version.json"
           branch: main
 
       - name: Upload APK come artifact GitHub
