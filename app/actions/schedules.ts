@@ -9,7 +9,7 @@ import {
   autoDeleteScheduleCalendarEvent,
   autoSyncExpenseToCalendar,
   autoDeleteExpenseCalendarEvent,
-} from "@/app/actions/google";
+} from "@/lib/googleServer";
 
 type RecurrenceType = "one-time" | "weekly" | "monthly" | "bimonthly" | "quarterly" | "semiannual" | "yearly";
 

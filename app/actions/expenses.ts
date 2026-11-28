@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { expenseRowToCalendarInput } from "@/lib/gcalendar";
-import { autoSyncExpenseToCalendar, autoDeleteExpenseCalendarEvent } from "@/app/actions/google";
+import { autoSyncExpenseToCalendar, autoDeleteExpenseCalendarEvent } from "@/lib/googleServer";
 
 export async function getExpenses() {
   try {

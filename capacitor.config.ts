@@ -5,10 +5,14 @@ const config: CapacitorConfig = {
   appName: 'Finanza Privata',
   webDir: 'out',
   server: {
-    // Modifica questo URL con l'indirizzo reale del sito Vercel su cui e' pubblicato il gestionale
+    // Indirizzo del sito Vercel che l'app apre
     url: 'https://web-cad-lac.vercel.app',
-    cleartext: true,
-    allowNavigation: ['*']
+    // Solo HTTPS: niente traffico in chiaro che si possa leggere o modificare sul Wi-Fi
+    cleartext: false,
+    // Dentro l'app si apre solo il sito qui sopra (sempre permesso da Capacitor).
+    // Qualsiasi altro link (es. Google) si apre nel browser del telefono, cosi'
+    // nessun sito esterno riceve i poteri nativi dell'app (file, installazione APK).
+    allowNavigation: []
   }
 };
 

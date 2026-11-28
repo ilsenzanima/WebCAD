@@ -64,3 +64,7 @@ next-env.d.ts
 
 # scratch folder
 scratch/
+
+# chiavi di firma Android (mai nella repo)
+*.keystore
+*.jks

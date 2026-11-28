@@ -3,13 +3,15 @@ import { randomUUID } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { GOOGLE_CONFIG } from "@/lib/gdrive";
 import { buildGoogleAuthUrl } from "@/lib/google-oauth";
+import { safeNextPath } from "@/lib/safeRedirect";
 
 /**
  * Avvia il flusso OAuth2 diretto con Google (Drive + Calendar) per l'utente corrente.
  */
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
-  const next = searchParams.get("next") ?? "/dashboard/suppliers";
+  // Solo percorsi interni: evita reindirizzamenti verso siti esterni
+  const next = safeNextPath(searchParams.get("next"), "/dashboard/suppliers");
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

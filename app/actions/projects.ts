@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import type { Project, ProjectMaterial, ProjectSketch, ProjectModel, SketchStroke } from "@/lib/types/database";
-import { getValidAccessToken } from "@/app/actions/google";
+import { getValidAccessToken } from "@/lib/googleServer";
 import { getOrCreateProjectSketchFolderId, getOrCreateProjectModelFolderId, uploadFileToGoogleDrive, updateFileContent } from "@/lib/gdrive";
 
 const DEFAULT_MODEL_CODE = `let box = Box(20, 20, 20);
