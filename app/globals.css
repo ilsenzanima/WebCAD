@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 /* ============================================
-   Design System - WebCAD Antincendio
+   Design System - Finanza Privata
    ============================================ */
 
 :root {
   /* Brand Colors */
   --brand-primary: 220 90% 56%;       /* Blu tecnico */
-  --brand-accent: 16 100% 58%;        /* Arancio antincendio */
+  --brand-accent: 16 100% 58%;        /* Arancio accento */
   --brand-success: 142 71% 45%;       /* Verde OK */
   --brand-warning: 38 92% 50%;        /* Giallo warning */
   --brand-danger: 0 84% 60%;          /* Rosso errore */

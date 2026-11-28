@@ -761,7 +761,7 @@ export async function lookupProductInfo(barcode: string): Promise<OpenFactsResul
     try {
       const res = await fetch(
         `https://${src.domain}/api/v2/product/${encodeURIComponent(trimmed)}.json?fields=${fields}`,
-        { headers: { "User-Agent": "WebCAD-FamilyApp/1.0 (gestionale famiglia privato)" } }
+        { headers: { "User-Agent": "FinanzaPrivata-FamilyApp/1.0 (gestionale famiglia privato)" } }
       );
       if (!res.ok) continue;
 
